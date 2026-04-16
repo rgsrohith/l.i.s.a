@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LISA – Life-care Integrated Support Application</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* HERO */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+      padding: 0 48px;
+    }
+    .hero-bg {
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse 80% 60% at 70% 50%, rgba(0,229,204,0.06) 0%, transparent 70%),
+                  radial-gradient(ellipse 40% 40% at 20% 80%, rgba(26,111,255,0.08) 0%, transparent 60%);
+    }
+    .hero-grid {
+      position: absolute; inset: 0; opacity: 0.03;
+      background-image: linear-gradient(var(--teal) 1px, transparent 1px),
+                        linear-gradient(90deg, var(--teal) 1px, transparent 1px);
+      background-size: 60px 60px;
+    }
+    .hero-content {
+      max-width: 680px;
+      position: relative;
+      z-index: 2;
+      animation: slideUp 0.8s ease both;
+    }
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 16px;
+      background: rgba(0,229,204,0.08);
+      border: 1px solid var(--border);
+      border-radius: 100px;
+      font-size: 13px;
+      color: var(--teal);
+      font-weight: 500;
+      margin-bottom: 28px;
+    }
+    .hero h1 {
+      font-size: clamp(40px, 6vw, 72px);
+      font-weight: 800;
+      line-height: 1.05;
+      margin-bottom: 24px;
+    }
+    .hero h1 span { color: var(--teal); }
+    .hero p {
+      font-size: 18px;
+      color: var(--muted);
+      line-height: 1.7;
+      margin-bottom: 40px;
+      max-width: 540px;
+    }
+    .hero-btns { display: flex; gap: 16px; flex-wrap: wrap; }
+    .hero-visual {
+      position: absolute;
+      right: 48px; top: 50%;
+      transform: translateY(-50%);
+      width: 420px;
+      animation: float 4s ease-in-out infinite;
+    }
+    .hero-card-float {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--r2);
+      padding: 24px;
+      box-shadow: var(--shadow);
+      animation: glow-pulse 3s ease-in-out infinite;
+    }
+    .hcf-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; }
+    .hcf-title { font-weight:700; font-size:16px; }
+    .hcf-stat { font-family:var(--mono); font-size:28px; font-weight:700; color:var(--teal); margin-bottom:4px; }
+    .hcf-label { font-size:12px; color:var(--muted); }
+    .hcf-row { display:flex; gap:12px; margin-top:16px; }
+    .hcf-mini { flex:1; background:var(--bg3); border-radius:10px; padding:14px; text-align:center; }
+
+    /* FEATURES */
+    .features { padding: 100px 48px; }
+    .features-header { text-align:center; max-width:600px; margin:0 auto 64px; }
+    .feature-icon {
+      width: 56px; height: 56px; border-radius: 14px;
+      background: rgba(0,229,204,0.1);
+      border: 1px solid var(--border);
+      display: flex; align-items:center; justify-content:center;
+      font-size: 26px; margin-bottom: 20px;
+    }
+    .feature-card h3 { font-size: 18px; font-weight: 700; margin-bottom: 10px; }
+    .feature-card p { font-size: 14px; color: var(--muted); line-height: 1.7; }
+
+    /* PRODUCTS PREVIEW */
+    .products-section { padding: 80px 48px; background: var(--bg2); }
+    .product-card {
+      background: var(--card);
+      border: 1px solid var(--border2);
+      border-radius: var(--r2);
+      overflow: hidden;
+      transition: all 0.3s;
+    }
+    .product-card:hover { border-color: var(--border); transform: translateY(-4px); box-shadow: var(--glow); }
+    .product-img {
+      height: 180px;
+      display: flex; align-items:center; justify-content:center;
+      font-size: 64px;
+      background: linear-gradient(135deg, var(--bg3), var(--bg2));
+      border-bottom: 1px solid var(--border2);
+    }
+    .product-body { padding: 24px; }
+    .product-body h3 { font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+    .product-body p { font-size: 13px; color: var(--muted); line-height: 1.6; margin-bottom: 16px; }
+
+    /* HOW IT WORKS */
+    .how-section { padding: 100px 48px; }
+    .step-num {
+      font-family: var(--mono);
+      font-size: 48px;
+      font-weight: 700;
+      color: rgba(0,229,204,0.15);
+      line-height: 1;
+      margin-bottom: 12px;
+    }
+    .step-title { font-size: 20px; font-weight: 700; margin-bottom: 10px; }
+    .step-desc { font-size: 14px; color: var(--muted); line-height: 1.7; }
+
+    /* CTA BANNER */
+    .cta-section {
+      padding: 80px 48px;
+      text-align: center;
+      background: linear-gradient(135deg, rgba(0,229,204,0.06), rgba(26,111,255,0.06));
+      border-top: 1px solid var(--border2);
+      border-bottom: 1px solid var(--border2);
+    }
+
+    /* ROLE TABS */
+    .role-tabs { display:flex; gap:12px; margin-bottom:28px; }
+    .role-tab {
+      flex:1; padding:14px; border-radius:var(--r); border:1.5px solid var(--border2);
+      background:var(--bg3); color:var(--muted); font-family:var(--font); font-size:15px;
+      font-weight:600; cursor:pointer; transition:all 0.2s; text-align:center;
+    }
+    .role-tab.active { border-color:var(--teal); color:var(--teal); background:rgba(0,229,204,0.08); }
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <a href="index.html" class="logo">LISA<small>Life-care Integrated Support</small></a>
+  <ul class="nav-links">
+    <li><a href="index.html" class="active">Home</a></li>
+    <li><a href="products.html">Products</a></li>
+    <li><a href="#features">Features</a></li>
+    <li><a href="#" onclick="openPopup('loginPopup')">Login</a></li>
+    <li><a href="#" onclick="openPopup('signupPopup')" class="nav-cta">Sign Up</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-content">
+    <div class="hero-tag">
+      <span class="live-dot"></span> Live Patient Monitoring Active
+    </div>
+    <h1>Healthcare That <span>Understands</span> Everyone</h1>
+    <p>LISA bridges the gap for deaf, mute, blind, and memory-impaired patients using AI-powered smart devices — with real-time doctor monitoring and seamless communication.</p>
+    <div class="hero-btns">
+      <button class="btn btn-primary" onclick="openPopup('signupPopup')">Get Started Free</button>
+      <a href="products.html" class="btn btn-outline">Explore Products</a>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <div class="hero-card-float">
+      <div class="hcf-header">
+        <span class="hcf-title">Patient U12345</span>
+        <span class="badge badge-success">Active</span>
+      </div>
+      <div class="hcf-stat">92%</div>
+      <div class="hcf-label">Sign Language Recognition Accuracy</div>
+      <div class="hcf-row">
+        <div class="hcf-mini">
+          <div style="font-family:var(--mono);font-size:18px;color:var(--cyan)">74</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:4px">BPM</div>
+        </div>
+        <div class="hcf-mini">
+          <div style="font-family:var(--mono);font-size:18px;color:var(--warn)">7.2h</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:4px">Sleep</div>
+        </div>
+        <div class="hcf-mini">
+          <div style="font-family:var(--mono);font-size:18px;color:var(--success)">Safe</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:4px">Location</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="features" id="features">
+  <div class="features-header">
+    <div class="section-label">Why LISA</div>
+    <h2 class="section-title">Built for <span>every patient</span></h2>
+  </div>
+  <div class="grid-3">
+    <div class="card feature-card">
+      <div class="feature-icon">🤟</div>
+      <h3>Sign Language to Speech</h3>
+      <p>Smart Glass with AI camera reads hand gestures and lip movements in real-time, converting them to audio and text instantly.</p>
+    </div>
+    <div class="card feature-card">
+      <div class="feature-icon">⌚</div>
+      <h3>Memory Watch</h3>
+      <p>Wearable device tracks heart rate, sleep, location, and activity for amnesia patients — family and doctors get live alerts.</p>
+    </div>
+    <div class="card feature-card">
+      <div class="feature-icon">📋</div>
+      <h3>Doctor Dashboard</h3>
+      <p>Physicians view patient data weekly, update prescriptions, write reports, and track recovery progress all in one place.</p>
+    </div>
+    <div class="card feature-card">
+      <div class="feature-icon">📅</div>
+      <h3>Appointment Booking</h3>
+      <p>Book consultations with specialist doctors in seconds. Manage all upcoming appointments from your dashboard.</p>
+    </div>
+    <div class="card feature-card">
+      <div class="feature-icon">💬</div>
+      <h3>Doctor Chat</h3>
+      <p>Secure real-time messaging between patients, family members, and their assigned medical team.</p>
+    </div>
+    <div class="card feature-card">
+      <div class="feature-icon">🔔</div>
+      <h3>Smart Alerts</h3>
+      <p>Automatic notifications for medication reminders, wandering alerts, missed check-ins, and critical health changes.</p>
+    </div>
+  </div>
+</section>
+
+<!-- PRODUCTS PREVIEW -->
+<section class="products-section">
+  <div style="max-width:1200px;margin:0 auto">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:48px;flex-wrap:gap">
+      <div>
+        <div class="section-label">LISA Devices</div>
+        <h2 class="section-title">Smart <span>Products</span></h2>
+      </div>
+      <a href="products.html" class="btn btn-outline btn-sm">View All →</a>
+    </div>
+    <div class="grid-3">
+      <div class="product-card">
+        <div class="product-img">🥽</div>
+        <div class="product-body">
+          <span class="badge badge-teal" style="margin-bottom:12px">Available</span>
+          <h3>LISA Smart Glass</h3>
+          <p>Camera-equipped glasses that translate sign language & lip movements into audio and text in real-time.</p>
+          <a href="products.html" class="btn btn-ghost btn-sm">Learn More →</a>
+        </div>
+      </div>
+      <div class="product-card">
+        <div class="product-img">⌚</div>
+        <div class="product-body">
+          <span class="badge badge-teal" style="margin-bottom:12px">Available</span>
+          <h3>Memory Watch</h3>
+          <p>Tracks vitals, location, sleep and sends alerts to family and doctors when anomalies are detected.</p>
+          <a href="products.html" class="btn btn-ghost btn-sm">Learn More →</a>
+        </div>
+      </div>
+      <div class="product-card">
+        <div class="product-img">🎧</div>
+        <div class="product-body">
+          <span class="badge badge-warn" style="margin-bottom:12px">Coming Soon</span>
+          <h3>Smart Earpiece</h3>
+          <p>Describes surroundings in real-time for visually impaired users with AI-powered scene understanding.</p>
+          <a href="products.html" class="btn btn-ghost btn-sm">Learn More →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how-section">
+  <div style="max-width:1200px;margin:0 auto">
+    <div style="text-align:center;margin-bottom:64px">
+      <div class="section-label">Process</div>
+      <h2 class="section-title">How <span>LISA Works</span></h2>
+    </div>
+    <div class="grid-4">
+      <div>
+        <div class="step-num">01</div>
+        <div class="step-title">Create Account</div>
+        <div class="step-desc">Sign up as a patient or doctor. Select your role and set your profile in under 2 minutes.</div>
+      </div>
+      <div>
+        <div class="step-num">02</div>
+        <div class="step-title">Choose Your Device</div>
+        <div class="step-desc">Select the LISA device that matches your condition — Smart Glass, Memory Watch, or Earpiece.</div>
+      </div>
+      <div>
+        <div class="step-num">03</div>
+        <div class="step-title">Connect to Doctor</div>
+        <div class="step-desc">Your device data streams securely to your assigned doctor's dashboard for weekly review.</div>
+      </div>
+      <div>
+        <div class="step-num">04</div>
+        <div class="step-title">Monitor & Improve</div>
+        <div class="step-desc">Doctors update prescriptions based on data. Family gets alerts. You get better care.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <div class="section-label">Join LISA</div>
+  <h2 class="section-title" style="margin-bottom:16px">Ready to transform <span>patient care?</span></h2>
+  <p style="color:var(--muted);margin-bottom:40px;font-size:18px">Join thousands of patients and doctors already using LISA.</p>
+  <div style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap">
+    <button class="btn btn-primary" onclick="openPopup('signupPopup')">Create Free Account</button>
+    <button class="btn btn-outline" onclick="openPopup('loginPopup')">Doctor Login</button>
+  </div>
+</section>
+
+<footer>
+  <span class="foot-logo">LISA</span>
+  <p style="margin-bottom:8px">Life-care Integrated Support Application &copy; 2025</p>
+  <p>📧 rgsrohith.skills@gmail.com &nbsp;|&nbsp; 📞 8148507642</p>
+</footer>
+
+<!-- LOGIN POPUP -->
+<div class="popup" id="loginPopup">
+  <div class="popup-box">
+    <button class="popup-close" onclick="closePopup('loginPopup')">×</button>
+    <div style="text-align:center;margin-bottom:28px">
+      <div style="font-size:32px;margin-bottom:8px">🔐</div>
+      <h3 style="font-size:22px;font-weight:800">Welcome Back</h3>
+      <p style="color:var(--muted);font-size:14px;margin-top:6px">Sign in to your LISA account</p>
+    </div>
+    <div class="role-tabs">
+      <div class="role-tab active" onclick="selectLoginRole(this,'patient')">👤 Patient</div>
+      <div class="role-tab" onclick="selectLoginRole(this,'doctor')">🩺 Doctor</div>
+    </div>
+    <div class="form-group">
+      <label>Email Address</label>
+      <input type="email" id="loginEmail" placeholder="your@email.com">
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <input type="password" id="loginPass" placeholder="••••••••">
+    </div>
+    <button class="btn btn-primary" style="width:100%;justify-content:center;margin-top:8px" onclick="doLogin()">Sign In</button>
+    <p style="text-align:center;margin-top:20px;font-size:14px;color:var(--muted)">
+      No account? <a href="#" style="color:var(--teal)" onclick="switchToSignup()">Sign up free</a>
+    </p>
+  </div>
+</div>
+
+<!-- SIGNUP POPUP -->
+<div class="popup" id="signupPopup">
+  <div class="popup-box">
+    <button class="popup-close" onclick="closePopup('signupPopup')">×</button>
+    <div style="text-align:center;margin-bottom:28px">
+      <div style="font-size:32px;margin-bottom:8px">✨</div>
+      <h3 style="font-size:22px;font-weight:800">Create Account</h3>
+      <p style="color:var(--muted);font-size:14px;margin-top:6px">Join LISA and get better care</p>
+    </div>
+    <div class="role-tabs">
+      <div class="role-tab active" onclick="selectSignupRole(this,'patient')">👤 Patient</div>
+      <div class="role-tab" onclick="selectSignupRole(this,'doctor')">🩺 Doctor</div>
+    </div>
+    <div class="form-group">
+      <label>Full Name</label>
+      <input type="text" id="signupName" placeholder="Your full name">
+    </div>
+    <div class="form-group">
+      <label>Email Address</label>
+      <input type="email" id="signupEmail" placeholder="your@email.com">
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <input type="password" id="signupPass" placeholder="Create a strong password">
+    </div>
+    <div class="form-group" id="conditionGroup">
+      <label>Primary Condition</label>
+      <select id="signupCondition">
+        <option value="">Select condition</option>
+        <option>Hearing Impairment (Deaf)</option>
+        <option>Speech Impairment (Mute)</option>
+        <option>Visual Impairment (Blind)</option>
+        <option>Memory Loss (Amnesia)</option>
+        <option>Other</option>
+      </select>
+    </div>
+    <button class="btn btn-primary" style="width:100%;justify-content:center;margin-top:8px" onclick="doSignup()">Create Account</button>
+    <p style="text-align:center;margin-top:20px;font-size:14px;color:var(--muted)">
+      Already have an account? <a href="#" style="color:var(--teal)" onclick="switchToLogin()">Sign in</a>
+    </p>
+  </div>
+</div>
+
+<!-- APPOINTMENT POPUP -->
+<div class="popup" id="appointmentPopup">
+  <div class="popup-box">
+    <button class="popup-close" onclick="closePopup('appointmentPopup')">×</button>
+    <div style="text-align:center;margin-bottom:28px">
+      <div style="font-size:32px;margin-bottom:8px">📅</div>
+      <h3 style="font-size:22px;font-weight:800">Book Appointment</h3>
+    </div>
+    <div class="form-group">
+      <label>Patient Name</label>
+      <input type="text" id="apptName" placeholder="Your full name">
+    </div>
+    <div class="form-group">
+      <label>Select Doctor</label>
+      <select id="apptDoctor">
+        <option>Dr. Priya Sharma – ENT & Hearing Specialist</option>
+        <option>Dr. Rajan Mehta – Neurologist</option>
+        <option>Dr. Anita Roy – Speech Therapist</option>
+        <option>Dr. Vikram Singh – General Physician</option>
+        <option>Dr. Meera Das – Ophthalmologist</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Date</label>
+      <input type="date" id="apptDate">
+    </div>
+    <div class="form-group">
+      <label>Time</label>
+      <input type="time" id="apptTime">
+    </div>
+    <div class="form-group">
+      <label>Reason for Visit</label>
+      <input type="text" id="apptReason" placeholder="Brief description">
+    </div>
+    <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="bookAppt()">Confirm Booking</button>
+  </div>
+</div>
+
+<script>
+  let loginRole = 'patient', signupRole = 'patient';
+
+  function openPopup(id) { document.getElementById(id).classList.add('open'); }
+  function closePopup(id) { document.getElementById(id).classList.remove('open'); }
+
+  function selectLoginRole(el, role) {
+    loginRole = role;
+    document.querySelectorAll('#loginPopup .role-tab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+  }
+  function selectSignupRole(el, role) {
+    signupRole = role;
+    document.querySelectorAll('#signupPopup .role-tab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+    document.getElementById('conditionGroup').style.display = role === 'patient' ? 'block' : 'none';
+  }
+
+  function switchToSignup() { closePopup('loginPopup'); openPopup('signupPopup'); }
+  function switchToLogin() { closePopup('signupPopup'); openPopup('loginPopup'); }
+
+  function doLogin() {
+    const email = document.getElementById('loginEmail').value.trim();
+    const pass = document.getElementById('loginPass').value;
+    if (!email || !pass) { alert('⚠️ Please fill all fields'); return; }
+    localStorage.setItem('lisa_user', JSON.stringify({ email, role: loginRole, name: email.split('@')[0] }));
+    closePopup('loginPopup');
+    if (loginRole === 'doctor') window.location.href = 'doctor.html';
+    else window.location.href = 'user.html';
+  }
+
+  function doSignup() {
+    const name = document.getElementById('signupName').value.trim();
+    const email = document.getElementById('signupEmail').value.trim();
+    const pass = document.getElementById('signupPass').value;
+    const condition = document.getElementById('signupCondition').value;
+    if (!name || !email || !pass) { alert('⚠️ Please fill all fields'); return; }
+    if (signupRole === 'patient' && !condition) { alert('⚠️ Please select your condition'); return; }
+    const uid = 'U' + Math.floor(10000 + Math.random()*90000);
+    localStorage.setItem('lisa_user', JSON.stringify({ name, email, role: signupRole, condition, uid }));
+    alert(`✅ Account created! Your ID: ${uid}`);
+    closePopup('signupPopup');
+    if (signupRole === 'doctor') window.location.href = 'doctor.html';
+    else window.location.href = 'user.html';
+  }
+
+  function bookAppt() {
+    const name = document.getElementById('apptName').value.trim();
+    const doctor = document.getElementById('apptDoctor').value;
+    const date = document.getElementById('apptDate').value;
+    const time = document.getElementById('apptTime').value;
+    const reason = document.getElementById('apptReason').value;
+    if (!name || !date || !time) { alert('⚠️ Fill all required fields'); return; }
+    const appts = JSON.parse(localStorage.getItem('lisa_appointments') || '[]');
+    appts.push({ name, doctor, date, time, reason, id: Date.now() });
+    localStorage.setItem('lisa_appointments', JSON.stringify(appts));
+    alert(`✅ Appointment booked with ${doctor} on ${date} at ${time}`);
+    closePopup('appointmentPopup');
+  }
+
+  // Close on backdrop click
+  document.querySelectorAll('.popup').forEach(p => {
+    p.addEventListener('click', e => { if (e.target === p) p.classList.remove('open'); });
+  });
+</script>
+</body>
+</html>

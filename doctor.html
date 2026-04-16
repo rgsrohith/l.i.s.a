@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LISA – Doctor Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .layout { display:grid; grid-template-columns:240px 1fr; min-height:calc(100vh - 64px); }
+    .sidebar { background:var(--bg2); border-right:1px solid var(--border2); padding:28px 0; position:sticky; top:64px; height:calc(100vh - 64px); overflow-y:auto; }
+    .sidebar-section { padding:0 16px; margin-bottom:8px; }
+    .sidebar-label { font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--muted);padding:0 12px;margin-bottom:8px; }
+    .sidebar-item { display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;color:var(--muted);font-size:14px;font-weight:500;cursor:pointer;transition:all 0.2s;margin-bottom:2px; }
+    .sidebar-item:hover { background:rgba(0,229,204,0.06);color:var(--white); }
+    .sidebar-item.active { background:rgba(0,229,204,0.1);color:var(--teal); }
+    .sidebar-icon { width:20px;text-align:center;font-size:16px; }
+    .doc-card { padding:20px;margin:0 12px 24px;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r); }
+
+    .main-content { padding:36px; overflow-y:auto; }
+    .tab-content { display:none; }
+    .tab-content.active { display:block; }
+
+    /* Patient list */
+    .patient-row {
+      display:flex; justify-content:space-between; align-items:center;
+      padding:18px 24px; background:var(--card); border:1px solid var(--border2);
+      border-radius:var(--r); margin-bottom:10px; cursor:pointer; transition:all 0.2s;
+    }
+    .patient-row:hover { border-color:var(--border); transform:translateX(4px); }
+    .patient-name { font-weight:700;font-size:15px;margin-bottom:4px; }
+    .patient-meta { font-size:13px;color:var(--muted); }
+
+    /* Patient detail panel */
+    .detail-panel { background:var(--card); border:1px solid var(--border); border-radius:var(--r2); padding:32px; display:none; margin-top:20px; }
+    .detail-panel.open { display:block; animation:slideUp 0.3s ease; }
+
+    /* Watch tiles in doctor view */
+    .watch-mini { display:grid; grid-template-columns:repeat(5,1fr); gap:12px; margin-bottom:20px; }
+    .watch-tile { background:var(--bg3); border:1px solid var(--border2); border-radius:var(--r); padding:16px; text-align:center; }
+    .watch-tile .val { font-family:var(--mono); font-size:20px; font-weight:700; color:var(--teal); }
+    .watch-tile .lbl { font-size:11px; color:var(--muted); margin-top:4px; text-transform:uppercase; letter-spacing:0.5px; }
+
+    /* Prescription editor */
+    .presc-editor { background:var(--bg3); border:1px solid var(--border2); border-radius:var(--r); padding:20px; margin-bottom:16px; }
+    .presc-row { display:flex; gap:12px; align-items:center; margin-bottom:10px; flex-wrap:wrap; }
+    .presc-row input, .presc-row select { flex:1; min-width:120px; padding:10px 14px; background:var(--bg); border:1px solid var(--border2); border-radius:var(--r); color:var(--white); font-family:var(--font); font-size:13px; outline:none; }
+    .presc-row input:focus, .presc-row select:focus { border-color:var(--teal); }
+
+    /* Report editor */
+    .report-editor textarea { width:100%; padding:16px; background:var(--bg3); border:1.5px solid var(--border2); border-radius:var(--r); color:var(--white); font-family:var(--font); font-size:14px; line-height:1.7; resize:vertical; outline:none; min-height:120px; }
+    .report-editor textarea:focus { border-color:var(--teal); }
+
+    /* Alert cards */
+    .alert-card { display:flex;gap:16px;align-items:flex-start;padding:18px;background:var(--card);border:1px solid;border-radius:var(--r);margin-bottom:10px; }
+    .alert-card.critical { border-color:rgba(255,79,106,0.3);background:rgba(255,79,106,0.04); }
+    .alert-card.warn { border-color:rgba(255,176,32,0.3);background:rgba(255,176,32,0.04); }
+    .alert-card.info { border-color:var(--border2); }
+    .alert-icon { font-size:24px; flex-shrink:0; }
+    .alert-title { font-weight:700;font-size:14px;margin-bottom:4px; }
+    .alert-desc { font-size:13px;color:var(--muted); }
+  </style>
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="index.html" class="logo">LISA<small>Life-care Integrated Support</small></a>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="products.html">Products</a></li>
+    <li><a href="user.html">Patient</a></li>
+    <li><a href="doctor.html" class="active">Doctor Portal</a></li>
+  </ul>
+</nav>
+
+<div class="layout">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="doc-card">
+      <div style="width:44px;height:44px;border-radius:50%;background:rgba(26,111,255,0.15);border:2px solid var(--blue);display:flex;align-items:center;justify-content:center;font-size:18px;margin-bottom:10px">🩺</div>
+      <div style="font-weight:700;font-size:15px">Dr. Priya Sharma</div>
+      <div style="font-family:var(--mono);font-size:11px;color:var(--muted)">ENT Specialist</div>
+      <div style="margin-top:10px"><span class="badge badge-blue">Doctor</span></div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">Navigation</div>
+      <div class="sidebar-item active" onclick="showTab('overview',this)"><span class="sidebar-icon">🏠</span>Overview</div>
+      <div class="sidebar-item" onclick="showTab('patients',this)"><span class="sidebar-icon">👥</span>My Patients</div>
+      <div class="sidebar-item" onclick="showTab('watchmonitor',this)"><span class="sidebar-icon">⌚</span>Watch Monitor</div>
+      <div class="sidebar-item" onclick="showTab('reports',this)"><span class="sidebar-icon">📋</span>Write Reports</div>
+      <div class="sidebar-item" onclick="showTab('prescriptions',this)"><span class="sidebar-icon">💊</span>Prescriptions</div>
+      <div class="sidebar-item" onclick="showTab('appointments',this)"><span class="sidebar-icon">📅</span>Appointments</div>
+      <div class="sidebar-item" onclick="showTab('alerts',this)"><span class="sidebar-icon">🔔</span>Alerts <span class="badge badge-danger" style="margin-left:auto;padding:2px 8px">3</span></div>
+      <div class="sidebar-item" onclick="showTab('chat',this)"><span class="sidebar-icon">💬</span>Patient Chat</div>
+    </div>
+    <div class="sidebar-section" style="margin-top:auto;padding-top:24px">
+      <div class="sidebar-item" style="color:var(--danger)" onclick="logout()"><span class="sidebar-icon">🚪</span>Logout</div>
+    </div>
+  </aside>
+
+  <main class="main-content">
+
+    <!-- OVERVIEW -->
+    <div class="tab-content active" id="tab-overview">
+      <div style="margin-bottom:28px">
+        <h2 style="font-size:26px;font-weight:800">Doctor Dashboard <span style="color:var(--teal)">Overview</span></h2>
+        <p style="color:var(--muted);margin-top:6px">Welcome back, Dr. Sharma. Here's your patient overview.</p>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:28px">
+        <div class="stat-box"><div class="stat-value">8</div><div class="stat-label">Active Patients</div></div>
+        <div class="stat-box"><div class="stat-value" style="color:var(--warn)">3</div><div class="stat-label">Pending Reviews</div></div>
+        <div class="stat-box"><div class="stat-value">5</div><div class="stat-label">Appts Today</div></div>
+        <div class="stat-box"><div class="stat-value" style="color:var(--danger)">2</div><div class="stat-label">Alerts</div></div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px">
+        <div class="card">
+          <h3 style="font-weight:700;margin-bottom:20px">📅 Today's Appointments</h3>
+          <div class="patient-row" style="cursor:default">
+            <div><div class="patient-name">Rohith Kumar (U12345)</div><div class="patient-meta">10:30 AM – ENT Checkup</div></div>
+            <span class="badge badge-teal">Next</span>
+          </div>
+          <div class="patient-row" style="cursor:default">
+            <div><div class="patient-name">Meena S. (U54321)</div><div class="patient-meta">12:00 PM – Smart Glass Review</div></div>
+            <span class="badge badge-blue">Upcoming</span>
+          </div>
+          <div class="patient-row" style="cursor:default">
+            <div><div class="patient-name">Arjun P. (U98765)</div><div class="patient-meta">3:00 PM – Memory Watch Review</div></div>
+            <span class="badge badge-blue">Upcoming</span>
+          </div>
+        </div>
+        <div class="card">
+          <h3 style="font-weight:700;margin-bottom:20px">🔔 Recent Alerts</h3>
+          <div class="alert-card warn" style="margin-bottom:10px;border-radius:var(--r)">
+            <span class="alert-icon">⚠️</span>
+            <div><div class="alert-title">U12345 – Missed Medication</div><div class="alert-desc">2 doses missed today (Vitamin D3, Omega-3)</div></div>
+          </div>
+          <div class="alert-card critical" style="border-radius:var(--r)">
+            <span class="alert-icon">🚨</span>
+            <div><div class="alert-title">U99001 – Location Alert</div><div class="alert-desc">Patient wandered outside safe zone at 8:42 AM</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PATIENTS -->
+    <div class="tab-content" id="tab-patients">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:28px">
+        <div>
+          <h2 style="font-size:26px;font-weight:800">My <span style="color:var(--teal)">Patients</span></h2>
+          <p style="color:var(--muted);margin-top:6px">Click any patient to view full details, watch data, and reports.</p>
+        </div>
+        <input type="text" placeholder="🔍 Search patient ID or name..." id="searchInput" style="padding:10px 16px;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r);color:var(--white);font-family:var(--font);outline:none;width:260px" oninput="filterPatients(this.value)">
+      </div>
+      <div id="patientList">
+        <div class="patient-row" onclick="openPatient('U12345','Rohith Kumar','Hearing Impairment','Smart Glass','92%')">
+          <div style="display:flex;gap:16px;align-items:center">
+            <div style="width:40px;height:40px;border-radius:50%;background:rgba(0,229,204,0.12);display:flex;align-items:center;justify-content:center;font-size:18px">👤</div>
+            <div><div class="patient-name">Rohith Kumar</div><div class="patient-meta">ID: U12345 &nbsp;|&nbsp; Hearing Impairment &nbsp;|&nbsp; Smart Glass</div></div>
+          </div>
+          <div style="display:flex;gap:10px;align-items:center">
+            <span class="badge badge-success">Active</span>
+            <span style="font-size:13px;color:var(--muted)">Last review: Dec 15</span>
+          </div>
+        </div>
+        <div class="patient-row" onclick="openPatient('U54321','Meena Suresh','Speech Impairment','Smart Glass','87%')">
+          <div style="display:flex;gap:16px;align-items:center">
+            <div style="width:40px;height:40px;border-radius:50%;background:rgba(0,229,204,0.12);display:flex;align-items:center;justify-content:center;font-size:18px">👤</div>
+            <div><div class="patient-name">Meena Suresh</div><div class="patient-meta">ID: U54321 &nbsp;|&nbsp; Speech Impairment &nbsp;|&nbsp; Smart Glass</div></div>
+          </div>
+          <div style="display:flex;gap:10px;align-items:center">
+            <span class="badge badge-warn">Review Pending</span>
+            <span style="font-size:13px;color:var(--muted)">Last review: Dec 10</span>
+          </div>
+        </div>
+        <div class="patient-row" onclick="openPatient('U98765','Arjun Patel','Memory Loss (Amnesia)','Memory Watch','N/A')">
+          <div style="display:flex;gap:16px;align-items:center">
+            <div style="width:40px;height:40px;border-radius:50%;background:rgba(0,229,204,0.12);display:flex;align-items:center;justify-content:center;font-size:18px">👤</div>
+            <div><div class="patient-name">Arjun Patel</div><div class="patient-meta">ID: U98765 &nbsp;|&nbsp; Memory Loss &nbsp;|&nbsp; Memory Watch</div></div>
+          </div>
+          <div style="display:flex;gap:10px;align-items:center">
+            <span class="badge badge-teal">Active</span>
+            <span style="font-size:13px;color:var(--muted)">Last review: Dec 12</span>
+          </div>
+        </div>
+        <div class="patient-row" onclick="openPatient('U99001','Lakshmi Devi','Memory Loss (Amnesia)','Memory Watch','N/A')">
+          <div style="display:flex;gap:16px;align-items:center">
+            <div style="width:40px;height:40px;border-radius:50%;background:rgba(255,79,106,0.12);display:flex;align-items:center;justify-content:center;font-size:18px">⚠️</div>
+            <div><div class="patient-name">Lakshmi Devi</div><div class="patient-meta">ID: U99001 &nbsp;|&nbsp; Memory Loss &nbsp;|&nbsp; Memory Watch</div></div>
+          </div>
+          <div style="display:flex;gap:10px;align-items:center">
+            <span class="badge badge-danger">🚨 Alert</span>
+            <span style="font-size:13px;color:var(--muted)">Location alert today</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Patient Detail Panel -->
+      <div class="detail-panel" id="patientDetail">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:24px">
+          <div>
+            <h3 style="font-size:22px;font-weight:800" id="detailName">Patient Name</h3>
+            <p style="color:var(--muted);margin-top:4px" id="detailMeta">ID | Condition | Device</p>
+          </div>
+          <button class="btn btn-ghost btn-sm" onclick="closeDetail()">✕ Close</button>
+        </div>
+        <div class="watch-mini" id="detailWatch">
+          <div class="watch-tile"><div class="val" id="dHR">74</div><div class="lbl">BPM</div></div>
+          <div class="watch-tile"><div class="val" id="dSleep">7.2h</div><div class="lbl">Sleep</div></div>
+          <div class="watch-tile"><div class="val" id="dSteps">6,420</div><div class="lbl">Steps</div></div>
+          <div class="watch-tile"><div class="val" style="color:var(--success)">Safe</div><div class="lbl">Location</div></div>
+          <div class="watch-tile"><div class="val" id="dGlass">92%</div><div class="lbl">Glass Acc.</div></div>
+        </div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap">
+          <button class="btn btn-primary btn-sm" onclick="showTab('reports',null);setTimeout(()=>prefillReport(),100)">✍️ Write Report</button>
+          <button class="btn btn-outline btn-sm" onclick="showTab('prescriptions',null);setTimeout(()=>prefillPresc(),100)">💊 Update Prescription</button>
+          <button class="btn btn-ghost btn-sm" onclick="showTab('chat',null)">💬 Message Patient</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- WATCH MONITOR -->
+    <div class="tab-content" id="tab-watchmonitor">
+      <div style="margin-bottom:28px">
+        <h2 style="font-size:26px;font-weight:800">⌚ Watch <span style="color:var(--teal)">Monitor</span></h2>
+        <p style="color:var(--muted);margin-top:6px">Live data from all patient Memory Watch devices. Auto-refreshes every 30s.</p>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:20px;font-size:14px;color:var(--success)">
+        <span class="live-dot"></span> Live feed — 4 patients tracked
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Patient</th><th>Heart Rate</th><th>Sleep Last Night</th><th>Steps Today</th><th>Location</th><th>Meds Taken</th><th>Alert</th></tr></thead>
+          <tbody id="watchTable">
+            <tr>
+              <td><b>Rohith Kumar</b><div style="font-size:11px;color:var(--muted)">U12345</div></td>
+              <td id="w1hr"><span style="color:var(--success)">74 bpm</span></td>
+              <td>7.2h</td>
+              <td>6,420</td>
+              <td><span class="badge badge-success">✓ Safe</span></td>
+              <td><span class="badge badge-warn">1/3</span></td>
+              <td>—</td>
+            </tr>
+            <tr>
+              <td><b>Meena Suresh</b><div style="font-size:11px;color:var(--muted)">U54321</div></td>
+              <td><span style="color:var(--success)">68 bpm</span></td>
+              <td>6.5h</td>
+              <td>4,100</td>
+              <td><span class="badge badge-success">✓ Safe</span></td>
+              <td><span class="badge badge-success">3/3</span></td>
+              <td>—</td>
+            </tr>
+            <tr>
+              <td><b>Arjun Patel</b><div style="font-size:11px;color:var(--muted)">U98765</div></td>
+              <td><span style="color:var(--warn)">88 bpm</span></td>
+              <td>5.8h</td>
+              <td>2,300</td>
+              <td><span class="badge badge-success">✓ Safe</span></td>
+              <td><span class="badge badge-warn">0/3</span></td>
+              <td><span class="badge badge-warn">⚠️ Low activity</span></td>
+            </tr>
+            <tr>
+              <td><b>Lakshmi Devi</b><div style="font-size:11px;color:var(--muted)">U99001</div></td>
+              <td><span style="color:var(--danger)">102 bpm</span></td>
+              <td>4.1h</td>
+              <td>890</td>
+              <td><span class="badge badge-danger">⚠️ Zone Alert</span></td>
+              <td><span class="badge badge-danger">0/3</span></td>
+              <td><span class="badge badge-danger">🚨 Critical</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="color:var(--muted);font-size:13px;margin-top:16px">Last synced: just now &nbsp;|&nbsp; Family members notified for all alerts automatically.</p>
+    </div>
+
+    <!-- REPORTS -->
+    <div class="tab-content" id="tab-reports">
+      <div style="margin-bottom:28px">
+        <h2 style="font-size:26px;font-weight:800">Write <span style="color:var(--teal)">Report</span></h2>
+        <p style="color:var(--muted);margin-top:6px">Create and update patient session reports.</p>
+      </div>
+      <div class="card report-editor">
+        <div class="grid-2" style="margin-bottom:16px">
+          <div class="form-group"><label>Patient</label>
+            <select id="reportPatient">
+              <option>U12345 – Rohith Kumar</option>
+              <option>U54321 – Meena Suresh</option>
+              <option>U98765 – Arjun Patel</option>
+              <option>U99001 – Lakshmi Devi</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Report Type</label>
+            <select id="reportType">
+              <option>Monthly Session Report</option>
+              <option>Weekly Watch Review</option>
+              <option>Smart Glass Accuracy Report</option>
+              <option>Prescription Update Note</option>
+              <option>Emergency Report</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group"><label>Findings & Observations</label>
+          <textarea id="reportFindings" placeholder="Describe patient's progress, issues observed, device accuracy, behavioral changes..."></textarea>
+        </div>
+        <div class="form-group"><label>Recommendations</label>
+          <textarea id="reportRec" rows="3" placeholder="Next steps, therapy changes, device adjustments..."></textarea>
+        </div>
+        <div class="grid-2">
+          <div class="form-group"><label>Follow-up Date</label><input type="date" id="reportFollowup"></div>
+          <div class="form-group"><label>Report Status</label>
+            <select id="reportStatus">
+              <option>Reviewed – Shared with Patient</option>
+              <option>Draft – Not Yet Shared</option>
+              <option>Urgent – Immediate Action Required</option>
+            </select>
+          </div>
+        </div>
+        <div style="display:flex;gap:12px;margin-top:8px">
+          <button class="btn btn-primary" onclick="saveReport()">✅ Save & Share Report</button>
+          <button class="btn btn-outline" onclick="clearReport()">Clear</button>
+        </div>
+      </div>
+      <div id="savedReports"></div>
+    </div>
+
+    <!-- PRESCRIPTIONS -->
+    <div class="tab-content" id="tab-prescriptions">
+      <div style="margin-bottom:28px">
+        <h2 style="font-size:26px;font-weight:800">Manage <span style="color:var(--teal)">Prescriptions</span></h2>
+        <p style="color:var(--muted);margin-top:6px">Add, update, or remove medications for your patients.</p>
+      </div>
+      <div class="card presc-editor">
+        <div class="form-group" style="margin-bottom:16px"><label>Select Patient</label>
+          <select id="prescPatient">
+            <option>U12345 – Rohith Kumar</option>
+            <option>U54321 – Meena Suresh</option>
+            <option>U98765 – Arjun Patel</option>
+          </select>
+        </div>
+        <div id="prescList">
+          <div class="presc-row">
+            <input type="text" placeholder="Medication name" value="Betahistine 16mg">
+            <input type="text" placeholder="Dosage" value="1 tab morning">
+            <select><option>Daily</option><option>Weekly</option><option>Twice daily</option></select>
+            <button class="btn btn-danger btn-sm" onclick="removePresc(this)">✕</button>
+          </div>
+          <div class="presc-row">
+            <input type="text" placeholder="Medication name" value="Vitamin D3 60K IU">
+            <input type="text" placeholder="Dosage" value="1 cap">
+            <select><option>Weekly</option><option>Daily</option><option>Twice daily</option></select>
+            <button class="btn btn-danger btn-sm" onclick="removePresc(this)">✕</button>
+          </div>
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="addPrescRow()" style="margin-bottom:16px">+ Add Medication</button>
+        <div style="display:flex;gap:12px">
+          <button class="btn btn-primary" onclick="savePresc()">💊 Save Prescription</button>
+          <button class="btn btn-outline" onclick="clearPresc()">Reset</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- APPOINTMENTS -->
+    <div class="tab-content" id="tab-appointments">
+      <div style="margin-bottom:28px">
+        <h2 style="font-size:26px;font-weight:800">Appointments</h2>
+        <p style="color:var(--muted);margin-top:6px">Your upcoming patient consultations.</p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Patient</th><th>Condition</th><th>Date & Time</th><th>Type</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody>
+            <tr><td><b>Rohith Kumar</b><div style="font-size:11px;color:var(--muted)">U12345</div></td><td>Hearing Impairment</td><td>Dec 20 · 10:30 AM</td><td>ENT Checkup</td><td><span class="badge badge-teal">Confirmed</span></td><td><button class="btn btn-ghost btn-sm" onclick="showTab('reports',null)">Write Notes</button></td></tr>
+            <tr><td><b>Meena Suresh</b><div style="font-size:11px;color:var(--muted)">U54321</div></td><td>Speech Impairment</td><td>Dec 20 · 12:00 PM</td><td>Glass Review</td><td><span class="badge badge-blue">Upcoming</span></td><td><button class="btn btn-ghost btn-sm">Reschedule</button></td></tr>
+            <tr><td><b>Arjun Patel</b><div style="font-size:11px;color:var(--muted)">U98765</div></td><td>Memory Loss</td><td>Dec 20 · 3:00 PM</td><td>Watch Review</td><td><span class="badge badge-blue">Upcoming</span></td><td><button class="btn btn-ghost btn-sm">Reschedule</button></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ALERTS -->
+    <div class="tab-content" id="tab-alerts">
+      <div style="margin-bottom:28px">
+        <h2 style="font-size:26px;font-weight:800">🔔 Patient <span style="color:var(--teal)">Alerts</span></h2>
+        <p style="color:var(--muted);margin-top:6px">All alerts are also sent to patient family members automatically.</p>
+      </div>
+      <div class="alert-card critical">
+        <span class="alert-icon">🚨</span>
+        <div style="flex:1">
+          <div class="alert-title">U99001 – Lakshmi Devi – LOCATION ALERT</div>
+          <div class="alert-desc">Patient wandered 2.4km outside safe zone at 8:42 AM. Family notified. Heart rate elevated: 102 bpm.</div>
+          <div style="margin-top:12px;display:flex;gap:10px">
+            <button class="btn btn-danger btn-sm">📞 Call Family</button>
+            <button class="btn btn-ghost btn-sm">Mark Resolved</button>
+          </div>
+        </div>
+        <span style="font-size:12px;color:var(--muted)">8:42 AM today</span>
+      </div>
+      <div class="alert-card warn">
+        <span class="alert-icon">⚠️</span>
+        <div style="flex:1">
+          <div class="alert-title">U12345 – Rohith Kumar – Missed Medication</div>
+          <div class="alert-desc">2 doses missed: Vitamin D3 and Omega-3. Patient has appointment tomorrow at 10:30 AM.</div>
+          <div style="margin-top:12px;display:flex;gap:10px">
+            <button class="btn btn-ghost btn-sm" onclick="showTab('chat',null)">💬 Remind Patient</button>
+            <button class="btn btn-ghost btn-sm">Mark Resolved</button>
+          </div>
+        </div>
+        <span style="font-size:12px;color:var(--muted)">2h ago</span>
+      </div>
+      <div class="alert-card warn">
+        <span class="alert-icon">⚠️</span>
+        <div style="flex:1">
+          <div class="alert-title">U98765 – Arjun Patel – Low Activity</div>
+          <div class="alert-desc">Only 2,300 steps recorded today. Sleep was 5.8h. Zero medications taken. Consider follow-up call.</div>
+          <div style="margin-top:12px">
+            <button class="btn btn-ghost btn-sm">Mark Resolved</button>
+          </div>
+        </div>
+        <span style="font-size:12px;color:var(--muted)">4h ago</span>
+      </div>
+    </div>
+
+    <!-- CHAT -->
+    <div class="tab-content" id="tab-chat">
+      <div style="margin-bottom:28px">
+        <h2 style="font-size:26px;font-weight:800">Patient <span style="color:var(--teal)">Chat</span></h2>
+        <p style="color:var(--muted);margin-top:6px">Secure messaging with your patients.</p>
+      </div>
+      <div style="display:flex;gap:20px">
+        <div style="width:220px;flex-shrink:0">
+          <div style="font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;font-weight:600;margin-bottom:12px">Patients</div>
+          <div id="chatPatientList">
+            <div class="patient-row" onclick="selectChatPatient('Rohith Kumar','U12345')" style="padding:12px 16px;margin-bottom:6px">
+              <div><div style="font-weight:600;font-size:14px">Rohith Kumar</div><div style="font-size:12px;color:var(--muted)">U12345</div></div>
+              <span class="live-dot"></span>
+            </div>
+            <div class="patient-row" onclick="selectChatPatient('Meena Suresh','U54321')" style="padding:12px 16px;margin-bottom:6px">
+              <div><div style="font-weight:600;font-size:14px">Meena Suresh</div><div style="font-size:12px;color:var(--muted)">U54321</div></div>
+            </div>
+          </div>
+        </div>
+        <div style="flex:1">
+          <div style="background:var(--card);border:1px solid var(--border2);border-radius:var(--r2);overflow:hidden">
+            <div style="padding:16px 20px;background:var(--bg3);border-bottom:1px solid var(--border2);display:flex;align-items:center;gap:12px">
+              <div style="font-weight:700" id="chatRecipient">Select a patient</div>
+            </div>
+            <div style="height:340px;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:12px" id="docChatMessages">
+              <div style="text-align:center;color:var(--muted);font-size:14px;margin:auto">Select a patient to start chatting</div>
+            </div>
+            <div style="padding:14px 16px;border-top:1px solid var(--border2);display:flex;gap:10px">
+              <input type="text" id="docChatInput" placeholder="Type a message..." style="flex:1;padding:10px 14px;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r);color:var(--white);font-family:var(--font);font-size:14px;outline:none" onkeydown="if(event.key==='Enter')sendDocMsg()">
+              <button class="btn btn-primary btn-sm" onclick="sendDocMsg()">Send</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<footer>
+  <span class="foot-logo">LISA</span>
+  <p>Life-care Integrated Support Application &copy; 2025</p>
+</footer>
+
+<script>
+  function showTab(name, el) {
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.sidebar-item').forEach(s => s.classList.remove('active'));
+    document.getElementById('tab-' + name).classList.add('active');
+    if (el) el.classList.add('active');
+    else {
+      document.querySelectorAll('.sidebar-item').forEach(s => {
+        if (s.textContent.toLowerCase().includes(name.substring(0,5))) s.classList.add('active');
+      });
+    }
+  }
+
+  function openPopup(id) { document.getElementById(id).classList.add('open'); }
+  function closePopup(id) { document.getElementById(id).classList.remove('open'); }
+
+  let currentPatient = {};
+  function openPatient(id, name, condition, device, acc) {
+    currentPatient = { id, name, condition, device, acc };
+    document.getElementById('detailName').textContent = name;
+    document.getElementById('detailMeta').textContent = `${id} | ${condition} | ${device}`;
+    document.getElementById('dGlass').textContent = acc;
+    const detail = document.getElementById('patientDetail');
+    detail.classList.add('open');
+    detail.scrollIntoView({ behavior:'smooth', block:'start' });
+  }
+  function closeDetail() { document.getElementById('patientDetail').classList.remove('open'); }
+
+  function filterPatients(q) {
+    document.querySelectorAll('#patientList .patient-row').forEach(row => {
+      row.style.display = row.textContent.toLowerCase().includes(q.toLowerCase()) ? 'flex' : 'none';
+    });
+  }
+
+  function prefillReport() {
+    if (currentPatient.name) {
+      const sel = document.getElementById('reportPatient');
+      for (let opt of sel.options) { if (opt.text.includes(currentPatient.id)) { sel.value = opt.value; break; } }
+    }
+  }
+  function prefillPresc() {
+    if (currentPatient.name) {
+      const sel = document.getElementById('prescPatient');
+      for (let opt of sel.options) { if (opt.text.includes(currentPatient.id)) { sel.value = opt.value; break; } }
+    }
+  }
+
+  function saveReport() {
+    const patient = document.getElementById('reportPatient').value;
+    const type = document.getElementById('reportType').value;
+    const findings = document.getElementById('reportFindings').value;
+    const rec = document.getElementById('reportRec').value;
+    if (!findings) { alert('⚠️ Please add findings'); return; }
+    const container = document.getElementById('savedReports');
+    const div = document.createElement('div');
+    div.className = 'card';
+    div.style.marginTop = '16px';
+    div.innerHTML = `<div style="display:flex;justify-content:space-between;margin-bottom:12px"><div><div style="font-weight:700">${type}</div><div style="font-size:13px;color:var(--muted)">${patient} · Saved just now</div></div><span class="badge badge-success">Shared</span></div><p style="font-size:14px;color:var(--muted);line-height:1.7">${findings}</p>${rec ? '<p style="font-size:13px;color:var(--muted);margin-top:10px"><b>Recommendations:</b> ' + rec + '</p>' : ''}`;
+    container.prepend(div);
+    alert('✅ Report saved and shared with patient!');
+    clearReport();
+  }
+  function clearReport() {
+    ['reportFindings','reportRec'].forEach(id => document.getElementById(id).value = '');
+  }
+
+  function addPrescRow() {
+    const div = document.createElement('div');
+    div.className = 'presc-row';
+    div.innerHTML = `<input type="text" placeholder="Medication name"><input type="text" placeholder="Dosage"><select><option>Daily</option><option>Weekly</option><option>Twice daily</option></select><button class="btn btn-danger btn-sm" onclick="removePresc(this)">✕</button>`;
+    document.getElementById('prescList').appendChild(div);
+  }
+  function removePresc(btn) { btn.closest('.presc-row').remove(); }
+  function savePresc() { alert('✅ Prescription updated and sent to patient!'); }
+  function clearPresc() {
+    document.getElementById('prescList').innerHTML = `<div class="presc-row"><input type="text" placeholder="Medication name"><input type="text" placeholder="Dosage"><select><option>Daily</option><option>Weekly</option></select><button class="btn btn-danger btn-sm" onclick="removePresc(this)">✕</button></div>`;
+  }
+
+  let chatTarget = '';
+  function selectChatPatient(name, id) {
+    chatTarget = name;
+    document.getElementById('chatRecipient').textContent = `${name} (${id})`;
+    const msgs = document.getElementById('docChatMessages');
+    msgs.innerHTML = `<div class="msg" style="max-width:72%;padding:12px 16px;border-radius:14px;background:rgba(0,229,204,0.1);border:1px solid var(--border);align-self:flex-end;font-size:14px">Hello ${name.split(' ')[0]}, I've reviewed your latest report. Your progress looks good!<div style="font-size:11px;color:var(--muted);margin-top:4px">Dr. Sharma · Dec 19, 10:02 AM</div></div>`;
+  }
+  function sendDocMsg() {
+    const input = document.getElementById('docChatInput');
+    const msg = input.value.trim();
+    if (!msg || !chatTarget) { if (!chatTarget) alert('Select a patient first'); return; }
+    const msgs = document.getElementById('docChatMessages');
+    const div = document.createElement('div');
+    const now = new Date().toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' });
+    div.style.cssText = 'max-width:72%;padding:12px 16px;border-radius:14px;background:rgba(0,229,204,0.1);border:1px solid var(--border);align-self:flex-end;font-size:14px';
+    div.innerHTML = `${msg}<div style="font-size:11px;color:var(--muted);margin-top:4px">Dr. Sharma · ${now}</div>`;
+    msgs.appendChild(div);
+    input.value = '';
+    msgs.scrollTop = msgs.scrollHeight;
+  }
+
+  function logout() { window.location.href = 'index.html'; }
+
+  // Live heart rate updates in watch table
+  setInterval(() => {
+    const el = document.getElementById('w1hr');
+    if (el) { const hr = 70 + Math.floor(Math.random()*12); el.innerHTML = `<span style="color:var(--success)">${hr} bpm</span>`; }
+  }, 5000);
+</script>
+</body>
+</html>

@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LISA Products – Smart Glass & More</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .page-hero {
+      padding: 80px 48px 60px;
+      background: radial-gradient(ellipse 70% 50% at 50% 0%, rgba(0,229,204,0.07), transparent 60%);
+      text-align: center;
+      border-bottom: 1px solid var(--border2);
+    }
+
+    /* GLASS PRODUCT HERO */
+    .product-hero {
+      padding: 80px 48px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 64px;
+      align-items: center;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .glass-visual {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--r2);
+      padding: 48px;
+      text-align: center;
+      animation: glow-pulse 3s ease-in-out infinite;
+      position: relative;
+      overflow: hidden;
+    }
+    .glass-icon { font-size: 96px; display: block; margin-bottom: 24px; }
+    .scan-line {
+      position: absolute;
+      left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--teal), transparent);
+      animation: scan 2.5s linear infinite;
+    }
+    .glass-specs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 24px;
+    }
+    .spec-pill {
+      background: var(--bg3);
+      border: 1px solid var(--border2);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+    }
+    .spec-pill strong { display: block; color: var(--white); font-size: 14px; margin-bottom: 2px; }
+
+    /* HOW GLASS WORKS */
+    .glass-how { padding: 80px 48px; background: var(--bg2); }
+    .flow-steps {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      max-width: 1100px;
+      margin: 48px auto 0;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .flow-step {
+      flex: 1;
+      min-width: 180px;
+      text-align: center;
+      padding: 24px 16px;
+    }
+    .flow-icon {
+      width: 64px; height: 64px;
+      border-radius: 50%;
+      background: rgba(0,229,204,0.1);
+      border: 1.5px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 28px;
+      margin: 0 auto 16px;
+      transition: all 0.3s;
+    }
+    .flow-step:hover .flow-icon { background: rgba(0,229,204,0.2); box-shadow: var(--glow); }
+    .flow-arrow { color: var(--teal); font-size: 24px; flex-shrink: 0; }
+    .flow-step h4 { font-size: 15px; font-weight: 700; margin-bottom: 8px; }
+    .flow-step p { font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+    /* LIVE DEMO */
+    .demo-section { padding: 80px 48px; }
+    .demo-container {
+      max-width: 900px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--r2);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+    .demo-header {
+      padding: 20px 28px;
+      background: var(--bg3);
+      border-bottom: 1px solid var(--border2);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .demo-title { font-family: var(--mono); font-size: 13px; color: var(--teal); }
+    .demo-body { padding: 32px; }
+    .demo-screen {
+      background: var(--bg);
+      border: 1px solid var(--border2);
+      border-radius: var(--r);
+      min-height: 220px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 16px;
+      margin-bottom: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+    .demo-screen.active { border-color: var(--teal); }
+    .demo-output {
+      background: var(--bg3);
+      border-radius: var(--r);
+      padding: 20px;
+      min-height: 80px;
+      font-family: var(--mono);
+      font-size: 14px;
+      color: var(--teal);
+      line-height: 1.8;
+    }
+    .demo-controls { display: flex; gap: 12px; flex-wrap: wrap; }
+    .gesture-btn {
+      padding: 10px 20px;
+      background: var(--bg3);
+      border: 1px solid var(--border2);
+      border-radius: var(--r);
+      color: var(--white);
+      font-family: var(--font);
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .gesture-btn:hover { border-color: var(--teal); color: var(--teal); background: rgba(0,229,204,0.06); }
+    .typing-cursor::after { content: '▌'; animation: pulse 0.8s infinite; color: var(--teal); }
+
+    /* REQUEST FORM */
+    .request-section {
+      padding: 80px 48px;
+      background: var(--bg2);
+    }
+    .request-box {
+      max-width: 700px;
+      margin: 0 auto;
+    }
+
+    /* OTHER PRODUCTS */
+    .other-products { padding: 80px 48px; }
+    .coming-card {
+      background: var(--card);
+      border: 1px dashed var(--border2);
+      border-radius: var(--r2);
+      padding: 36px;
+      text-align: center;
+      opacity: 0.7;
+    }
+    .coming-card:hover { opacity: 1; border-color: var(--border); }
+    .coming-card .big-icon { font-size: 56px; margin-bottom: 16px; }
+    .coming-card h3 { font-size: 20px; font-weight: 700; margin-bottom: 10px; }
+    .coming-card p { font-size: 14px; color: var(--muted); line-height: 1.7; }
+  </style>
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="index.html" class="logo">LISA<small>Life-care Integrated Support</small></a>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="products.html" class="active">Products</a></li>
+    <li><a href="user.html">Patient</a></li>
+    <li><a href="doctor.html">Doctor</a></li>
+  </ul>
+</nav>
+
+<!-- PAGE HERO -->
+<div class="page-hero">
+  <div class="section-label">LISA Devices</div>
+  <h1 class="section-title" style="margin-bottom:16px">Smart <span>Products</span></h1>
+  <p style="color:var(--muted);max-width:520px;margin:0 auto;font-size:16px">Assistive technology that communicates for those who can't — and monitors for those who need care.</p>
+</div>
+
+<!-- SMART GLASS HERO -->
+<div style="max-width:1200px;margin:0 auto">
+  <section class="product-hero">
+    <div>
+      <span class="badge badge-success" style="margin-bottom:20px">✅ Available Now</span>
+      <h2 style="font-size:clamp(28px,4vw,46px);font-weight:800;line-height:1.1;margin-bottom:20px">
+        LISA <span style="color:var(--teal)">Smart Glass</span>
+      </h2>
+      <p style="color:var(--muted);line-height:1.8;font-size:16px;margin-bottom:32px">
+        Camera-equipped glasses with an AI processor and bone-conduction earpiece. The glass captures hand signs and lip movements, converts them to spoken audio and text — enabling completely hands-free, natural communication for deaf and mute patients.
+      </p>
+      <div style="display:flex;flex-direction:column;gap:14px;margin-bottom:36px">
+        <div style="display:flex;align-items:center;gap:12px;font-size:15px">
+          <span style="color:var(--teal)">✓</span> Real-time sign language → text + audio
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;font-size:15px">
+          <span style="color:var(--teal)">✓</span> Lip reading with 92%+ accuracy
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;font-size:15px">
+          <span style="color:var(--teal)">✓</span> Bone-conduction earpiece (no ear blocking)
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;font-size:15px">
+          <span style="color:var(--teal)">✓</span> 8-hour battery life, lightweight frame
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;font-size:15px">
+          <span style="color:var(--teal)">✓</span> Live session data sent to doctor dashboard
+        </div>
+      </div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap">
+        <button class="btn btn-primary" onclick="document.getElementById('demoSection').scrollIntoView({behavior:'smooth'})">Try Live Demo</button>
+        <button class="btn btn-outline" onclick="document.getElementById('requestSection').scrollIntoView({behavior:'smooth'})">Request Device</button>
+      </div>
+    </div>
+    <div>
+      <div class="glass-visual">
+        <div class="scan-line"></div>
+        <span class="glass-icon">🥽</span>
+        <div style="font-family:var(--mono);font-size:13px;color:var(--teal);margin-bottom:16px">// LISA-GLASS v2.1</div>
+        <div class="glass-specs">
+          <div class="spec-pill"><strong>AI Chip</strong>Neural Engine v3</div>
+          <div class="spec-pill"><strong>Camera</strong>4K 60fps</div>
+          <div class="spec-pill"><strong>Battery</strong>8 hours</div>
+          <div class="spec-pill"><strong>Accuracy</strong>92%+</div>
+          <div class="spec-pill"><strong>Latency</strong>&lt;200ms</div>
+          <div class="spec-pill"><strong>Weight</strong>42g</div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- HOW IT WORKS -->
+<section class="glass-how">
+  <div style="text-align:center">
+    <div class="section-label">Technology</div>
+    <h2 class="section-title">How the <span>Smart Glass</span> Works</h2>
+  </div>
+  <div class="flow-steps">
+    <div class="flow-step">
+      <div class="flow-icon">📷</div>
+      <h4>Camera Captures</h4>
+      <p>Tiny 4K camera records hand gestures and lip movements at 60fps continuously.</p>
+    </div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">
+      <div class="flow-icon">🧠</div>
+      <h4>AI Processes</h4>
+      <p>On-device neural engine identifies sign patterns and lip shapes in under 200ms.</p>
+    </div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">
+      <div class="flow-icon">💬</div>
+      <h4>Converts to Text</h4>
+      <p>Recognized gestures mapped to words and sentences, displayed on paired screen.</p>
+    </div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">
+      <div class="flow-icon">🔊</div>
+      <h4>Speaks Aloud</h4>
+      <p>Text-to-speech via earpiece delivers natural voice to conversation partner instantly.</p>
+    </div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">
+      <div class="flow-icon">📊</div>
+      <h4>Doctor Monitors</h4>
+      <p>Session accuracy, usage time, and error patterns sent to doctor dashboard weekly.</p>
+    </div>
+  </div>
+</section>
+
+<!-- LIVE DEMO -->
+<section class="demo-section" id="demoSection">
+  <div style="text-align:center;margin-bottom:48px">
+    <div class="section-label">Interactive</div>
+    <h2 class="section-title">Live <span>Demo Simulator</span></h2>
+    <p style="color:var(--muted);margin-top:12px">Click a gesture below to simulate Smart Glass recognition</p>
+  </div>
+  <div class="demo-container">
+    <div class="demo-header">
+      <span class="demo-title">LISA-GLASS // LIVE FEED</span>
+      <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)">
+        <span class="live-dot"></span> Processing Active
+      </div>
+    </div>
+    <div class="demo-body">
+      <div class="demo-screen" id="demoScreen">
+        <div id="demoAnimation" style="font-size:64px;transition:transform 0.3s">🤟</div>
+        <div id="demoStatus" style="font-size:13px;color:var(--muted);font-family:var(--mono)">Select a gesture to begin...</div>
+        <div id="progressWrap" style="width:200px;display:none">
+          <div class="progress-bar"><div class="progress-fill" id="demoProgress" style="width:0%"></div></div>
+        </div>
+      </div>
+      <div style="margin-bottom:16px">
+        <div style="font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;font-weight:600">🤚 Sign Language</div>
+        <div class="demo-controls" id="signControls">
+          <button class="gesture-btn" onclick="simulateGesture('👋','Hello / Hi','Greeting detected')">👋 Hello</button>
+          <button class="gesture-btn" onclick="simulateGesture('🙏','Thank you','Gratitude gesture')">🙏 Thank You</button>
+          <button class="gesture-btn" onclick="simulateGesture('🤙','Call me / Phone','Contact gesture')">🤙 Call Me</button>
+          <button class="gesture-btn" onclick="simulateGesture('👍','Yes / Good / Okay','Affirmative sign')">👍 Yes</button>
+          <button class="gesture-btn" onclick="simulateGesture('🆘','Help! Emergency','Emergency sign — PRIORITY')">🆘 Help!</button>
+          <button class="gesture-btn" onclick="simulateGesture('😢','I am in pain','Distress indicator')">😢 Pain</button>
+          <button class="gesture-btn" onclick="simulateGesture('💊','Need medication','Medical request')">💊 Medication</button>
+          <button class="gesture-btn" onclick="simulateGesture('🏠','Take me home','Location request')">🏠 Home</button>
+        </div>
+      </div>
+      <div style="margin-bottom:24px">
+        <div style="font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;font-weight:600">👄 Lip Reading</div>
+        <div class="demo-controls">
+          <button class="gesture-btn" onclick="simulateLip('💧','Water please','Thirst expression')">💧 Water</button>
+          <button class="gesture-btn" onclick="simulateLip('🤕','I feel sick','Health complaint')">🤕 Sick</button>
+          <button class="gesture-btn" onclick="simulateLip('😔','I am tired','Fatigue expression')">😔 Tired</button>
+          <button class="gesture-btn" onclick="simulateLip('📞','Call doctor','Medical request')">📞 Call Doctor</button>
+        </div>
+      </div>
+      <div style="font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;font-weight:600">📤 Output</div>
+      <div class="demo-output" id="demoOutput">// Waiting for gesture input...</div>
+      <div id="audioFeedback" style="display:none;margin-top:16px;padding:14px;background:rgba(0,229,204,0.06);border:1px solid var(--border);border-radius:var(--r);font-size:14px">
+        🔊 <span id="audioText"></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- REQUEST DEVICE -->
+<section class="request-section" id="requestSection">
+  <div class="request-box">
+    <div style="text-align:center;margin-bottom:40px">
+      <div class="section-label">Get Started</div>
+      <h2 class="section-title">Request <span>Smart Glass</span></h2>
+      <p style="color:var(--muted);margin-top:12px">Fill in your details and a LISA specialist will contact you within 24 hours.</p>
+    </div>
+    <div class="card">
+      <div class="form-group">
+        <label>Full Name</label>
+        <input type="text" id="reqName" placeholder="Your full name">
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="reqEmail" placeholder="your@email.com">
+        </div>
+        <div class="form-group">
+          <label>Phone</label>
+          <input type="tel" id="reqPhone" placeholder="+91 00000 00000">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Patient Condition</label>
+        <select id="reqCondition">
+          <option value="">Select primary condition</option>
+          <option>Hearing Impairment (Deaf)</option>
+          <option>Speech Impairment (Mute)</option>
+          <option>Both Hearing & Speech</option>
+          <option>Other</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Assigned Doctor (if any)</label>
+        <input type="text" id="reqDoctor" placeholder="Dr. Name or Hospital">
+      </div>
+      <div class="form-group">
+        <label>Additional Notes</label>
+        <textarea id="reqNotes" rows="3" placeholder="Any specific requirements or questions..."></textarea>
+      </div>
+      <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="submitRequest()">Submit Request</button>
+    </div>
+  </div>
+</section>
+
+<!-- OTHER PRODUCTS -->
+<section class="other-products">
+  <div style="text-align:center;margin-bottom:48px">
+    <div class="section-label">More from LISA</div>
+    <h2 class="section-title">Expanding Our <span>Product Line</span></h2>
+  </div>
+  <div class="grid-3">
+    <div class="coming-card card">
+      <div class="big-icon">⌚</div>
+      <span class="badge badge-teal" style="margin-bottom:12px">Available</span>
+      <h3>Memory Watch</h3>
+      <p>Tracks heart rate, sleep, steps, location & medication compliance. Sends weekly reports to doctor. Family gets instant wandering alerts.</p>
+      <a href="user.html" class="btn btn-ghost btn-sm" style="margin-top:16px">View in Dashboard</a>
+    </div>
+    <div class="coming-card card" style="opacity:0.6">
+      <div class="big-icon">🎧</div>
+      <span class="badge badge-warn" style="margin-bottom:12px">Coming Soon</span>
+      <h3>Smart Earpiece</h3>
+      <p>AI-powered earpiece that describes surroundings, reads text, and identifies faces for visually impaired patients.</p>
+      <button class="btn btn-ghost btn-sm" style="margin-top:16px" onclick="notifyMe('Smart Earpiece')">Notify Me</button>
+    </div>
+    <div class="coming-card card" style="opacity:0.6">
+      <div class="big-icon">💊</div>
+      <span class="badge badge-warn" style="margin-bottom:12px">Coming Soon</span>
+      <h3>Medication Dispenser</h3>
+      <p>Auto-dispenses medication at scheduled times. Logs compliance and alerts doctor if doses are missed.</p>
+      <button class="btn btn-ghost btn-sm" style="margin-top:16px" onclick="notifyMe('Medication Dispenser')">Notify Me</button>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <span class="foot-logo">LISA</span>
+  <p style="margin-bottom:8px">Life-care Integrated Support Application &copy; 2025</p>
+  <p>📧 rgsrohith.skills@gmail.com &nbsp;|&nbsp; 📞 8148507642</p>
+</footer>
+
+<!-- SUCCESS POPUP -->
+<div class="popup" id="successPopup">
+  <div class="popup-box" style="text-align:center">
+    <button class="popup-close" onclick="closePopup('successPopup')">×</button>
+    <div style="font-size:48px;margin-bottom:16px">✅</div>
+    <h3 style="font-size:22px;font-weight:800;margin-bottom:12px" id="successMsg">Request Submitted!</h3>
+    <p style="color:var(--muted);line-height:1.7" id="successDesc">Our team will contact you within 24 hours.</p>
+    <button class="btn btn-primary" style="margin-top:24px" onclick="closePopup('successPopup')">Done</button>
+  </div>
+</div>
+
+<script>
+  function openPopup(id) { document.getElementById(id).classList.add('open'); }
+  function closePopup(id) { document.getElementById(id).classList.remove('open'); }
+  document.querySelectorAll('.popup').forEach(p => {
+    p.addEventListener('click', e => { if (e.target === p) p.classList.remove('open'); });
+  });
+
+  let demoRunning = false;
+  function simulateGesture(emoji, text, type) {
+    if (demoRunning) return;
+    demoRunning = true;
+    const screen = document.getElementById('demoScreen');
+    const anim = document.getElementById('demoAnimation');
+    const status = document.getElementById('demoStatus');
+    const progress = document.getElementById('progressWrap');
+    const progressFill = document.getElementById('demoProgress');
+    const output = document.getElementById('demoOutput');
+    const audio = document.getElementById('audioFeedback');
+    const audioText = document.getElementById('audioText');
+
+    screen.classList.add('active');
+    anim.textContent = emoji;
+    anim.style.transform = 'scale(1.3)';
+    status.textContent = '🔍 Analyzing sign language gesture...';
+    progress.style.display = 'block';
+    progressFill.style.width = '0%';
+    output.textContent = '// Processing...';
+    audio.style.display = 'none';
+
+    setTimeout(() => { progressFill.style.width = '40%'; status.textContent = '🧠 Neural engine matching pattern...'; }, 300);
+    setTimeout(() => { progressFill.style.width = '75%'; status.textContent = '✅ Match found: ' + type; }, 700);
+    setTimeout(() => {
+      progressFill.style.width = '100%';
+      anim.style.transform = 'scale(1)';
+      status.textContent = '📤 Converting to text & audio...';
+    }, 1000);
+    setTimeout(() => {
+      typeOutput(output, `// Sign Language Detected\n// Gesture: ${type}\n// Translation: "${text}"\n// Confidence: ${Math.floor(88 + Math.random()*10)}%\n// Audio: Playback via earpiece`);
+      audioText.textContent = `Speaking: "${text}"`;
+      audio.style.display = 'block';
+      status.textContent = '✅ Output delivered';
+      demoRunning = false;
+    }, 1400);
+  }
+
+  function simulateLip(emoji, text, type) {
+    if (demoRunning) return;
+    demoRunning = true;
+    const screen = document.getElementById('demoScreen');
+    const anim = document.getElementById('demoAnimation');
+    const status = document.getElementById('demoStatus');
+    const progress = document.getElementById('progressWrap');
+    const progressFill = document.getElementById('demoProgress');
+    const output = document.getElementById('demoOutput');
+    const audio = document.getElementById('audioFeedback');
+    const audioText = document.getElementById('audioText');
+
+    screen.classList.add('active');
+    anim.textContent = emoji;
+    anim.style.transform = 'scale(1.3)';
+    status.textContent = '👄 Analyzing lip movement...';
+    progress.style.display = 'block';
+    progressFill.style.width = '0%';
+    output.textContent = '// Processing lip-read input...';
+    audio.style.display = 'none';
+
+    setTimeout(() => { progressFill.style.width = '50%'; status.textContent = '🧠 Lip pattern recognition...'; }, 400);
+    setTimeout(() => { progressFill.style.width = '85%'; status.textContent = '✅ Phrase identified: ' + type; }, 900);
+    setTimeout(() => {
+      progressFill.style.width = '100%';
+      typeOutput(output, `// Lip Reading Detected\n// Expression: ${type}\n// Translation: "${text}"\n// Confidence: ${Math.floor(85 + Math.random()*12)}%\n// Audio: Playback via earpiece`);
+      audioText.textContent = `Speaking: "${text}"`;
+      audio.style.display = 'block';
+      status.textContent = '✅ Output delivered';
+      anim.style.transform = 'scale(1)';
+      demoRunning = false;
+    }, 1300);
+  }
+
+  function typeOutput(el, text) {
+    el.textContent = '';
+    el.classList.add('typing-cursor');
+    let i = 0;
+    const interval = setInterval(() => {
+      el.textContent += text[i];
+      i++;
+      if (i >= text.length) { clearInterval(interval); el.classList.remove('typing-cursor'); }
+    }, 18);
+  }
+
+  function submitRequest() {
+    const name = document.getElementById('reqName').value.trim();
+    const email = document.getElementById('reqEmail').value.trim();
+    const condition = document.getElementById('reqCondition').value;
+    if (!name || !email || !condition) { alert('⚠️ Please fill required fields'); return; }
+    document.getElementById('successMsg').textContent = `Request Received, ${name}!`;
+    document.getElementById('successDesc').textContent = 'Our LISA specialist will contact you at ' + email + ' within 24 hours to arrange your Smart Glass trial.';
+    openPopup('successPopup');
+  }
+
+  function notifyMe(product) {
+    document.getElementById('successMsg').textContent = `You're on the list!`;
+    document.getElementById('successDesc').textContent = `We'll notify you as soon as ${product} is available.`;
+    openPopup('successPopup');
+  }
+</script>
+</body>
+</html>
